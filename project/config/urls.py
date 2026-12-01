@@ -2,7 +2,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 
 import lib.views as lib_views
 import lib.tests.js.views as lib_js_test_views
@@ -43,11 +43,16 @@ urlpatterns = [
     path('about/',
          TemplateView.as_view(template_name='lib/about.html'),
          name='about'),
-    path('privacy_policy/',
+    path('privacy_and_terms/',
          lib_views.StaticMarkdownView.as_view(
-             page_title="Privacy Policy",
-             template_name='lib/privacy_policy.md'),
-         name='privacy_policy'),
+             page_title="Privacy Policy & Terms of Service",
+             template_name='lib/privacy_and_terms.md'),
+         name='privacy_and_terms'),
+    path('privacy_policy/',
+         # Redirect from the old privacy policy URL to the new
+         # privacy policy + terms of service URL.
+         RedirectView.as_view(pattern_name='privacy_and_terms'),
+         name='privacy_and_terms_old'),
     path('release/',
          lib_views.StaticMarkdownView.as_view(
              page_title="Beta Release",

@@ -39,8 +39,14 @@ class PermissionTest(BasePermissionTest):
 
         self.assertPermissionLevel(url, self.SIGNED_OUT, template=template)
 
-    def test_privacy_policy(self):
-        url = reverse('privacy_policy')
+    def test_privacy_and_terms(self):
+        url = reverse('privacy_and_terms')
+        template = 'lib/markdown_article.html'
+
+        self.assertPermissionLevel(url, self.SIGNED_OUT, template=template)
+
+    def test_privacy_and_terms_old(self):
+        url = '/privacy_policy/'
         template = 'lib/markdown_article.html'
 
         self.assertPermissionLevel(url, self.SIGNED_OUT, template=template)
@@ -170,6 +176,23 @@ class IndexTest(CnStandardTest):
             # Not called again
             self.assertEqual(image_count_mock_obj.call_count, 1)
             self.assertEqual(annotation_count_mock_obj.call_count, 1)
+
+
+class PrivacyAndTermsTest(CnStandardTest):
+
+    def test_new_url(self):
+        url = reverse('privacy_and_terms')
+        response = self.client.get(url)
+
+        self.assertContains(response, "<h1>Privacy Policy</h1>")
+        self.assertContains(response, "<h1>Terms of Service</h1>")
+
+    def test_old_url(self):
+        url = '/privacy_policy/'
+        response = self.client.get(url, follow=True)
+
+        self.assertContains(response, "<h1>Privacy Policy</h1>")
+        self.assertContains(response, "<h1>Terms of Service</h1>")
 
 
 class GoogleAnalyticsTest(CnStandardTest):

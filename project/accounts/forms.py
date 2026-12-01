@@ -48,8 +48,10 @@ class AuthenticationForm(DefaultAuthenticationForm):
 
 class RegistrationForm(DjangoRegRegistrationForm):
 
-    agree_to_privacy_policy = BooleanField(
-        required=True, label="I agree to the privacy policy")
+    agree_to_privacy_and_terms = BooleanField(
+        required=True,
+        label="I agree to the Privacy Policy and terms of Service",
+    )
 
     class Meta(DjangoRegRegistrationForm.Meta):
         # Include first_name and last_name.
