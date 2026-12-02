@@ -23,14 +23,12 @@ from images.models import Image, Metadata
 from images.utils import (
     get_aux_field_name,
     get_aux_label,
-    get_aux_metadata_form_choices,
     get_num_aux_fields,
     ImageLevelQuerySetBuilder,
 )
-from labels.models import LabelGroup, Label
+from labels.models import Label
 from lib.forms import (
     BoxFormRenderer, EnhancedMultiWidget, FieldsetsFormComponent)
-from sources.models import Source
 from .utils import get_annotator_dropdown_choices
 
 tz = timezone.get_current_timezone()
@@ -1104,58 +1102,6 @@ class BatchImageDeleteCountForm(ResultCountForm):
         " which would change the number of image results. Then,"
         " redo your search and try again."
     )
-
-
-# Similar to ImageSearchForm with the difference that
-# label selection appears on a multi-select checkbox form
-# TODO: Remove parts that are redundant with ImageSearchForm, and use
-# ImageSearchForm along with this form in the statistics page
-
-class StatisticsSearchForm(forms.Form):
-    class Meta:
-        fields = ('aux1', 'aux2', 'aux3',
-              'aux4', 'aux5', 'labels', 'groups', 'include_robot')
-
-    def __init__(self,source_id,*args,**kwargs):
-        super().__init__(*args,**kwargs)
-
-        # Grab the source and its labels
-        source = Source.objects.filter(id=source_id)[0]
-        if source.labelset is None:
-            labels = []
-        else:
-            labels = source.labelset.get_globals().order_by('group__id', 'name')
-        groups = LabelGroup.objects.all().distinct()
-
-        # Get the location keys
-        for n in range(1, get_num_aux_fields()+1):
-            aux_label = get_aux_label(source, n)
-            aux_field_name = get_aux_field_name(n)
-
-            choices = [('', 'All')]
-            choices += get_aux_metadata_form_choices(source, n)
-
-            self.fields[aux_field_name] = forms.ChoiceField(
-                choices,
-                label=aux_label,
-                required=False,
-            )
-
-        # Put the label choices in order
-        label_choices = \
-            [(label.id, label.name) for label in labels]
-
-        group_choices = \
-            [(group.id, group.name) for group in groups]
-        
-        # Custom widget for label selection
-        self.fields['labels']= forms.MultipleChoiceField(widget=forms.CheckboxSelectMultiple,
-                                                         choices=label_choices, required=False)
-
-        self.fields['groups']= forms.MultipleChoiceField(widget=forms.CheckboxSelectMultiple,
-                                                         choices=group_choices, required=False)
-        
-        self.fields['include_robot'] = BooleanField(required=False)
 
 
 class CheckboxForm(Form):
