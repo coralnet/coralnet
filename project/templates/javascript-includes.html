@@ -48,13 +48,6 @@ to any value (except the empty string) to not include it.
     <link rel="stylesheet" type="text/css" media="screen" href="{% static "css/jquery-ui-custom.css" %}" />
 {% endif %}
 
-{# jQuery.form, for handling Ajax forms #}
-{# https://github.com/malsup/form/ #}
-{# Must be included after: jQuery #}
-{% if jquery_form %}
-    {% include "static-local-include.html" with type="js" path="js/jquery.form.js" %}
-{% endif %}
-
 {% comment %}
 {# jQuery.progressbar, for progress bars used in file uploads, etc. #}
 {# http://t.wits.sg/jquery-progress-bar/ #}
