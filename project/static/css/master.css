@@ -32,6 +32,7 @@ html {
     --heading-underline-color-soft: hsl(0, 0%, 88%);
     --heading-color-bold: hsl(0, 0%, 35%);
     --heading-underline-color-bold: hsl(0, 0%, 70%);
+    --site-heading-color: hsl(6, 100%, 35%);
     --link-color: hsl(6, 100%, 27%);
     --link-hover-color: hsl(6, 90%, 40%);
     --container-shadow-color: hsl(0, 0%, 60%);
@@ -876,15 +877,6 @@ span.thumb_large_wrapper {
     padding: 12px; /* Total width of 300px+12px+12px = 324px */
 
     /* Effective height of <max image height in row, including border>+12px+12px */
-}
-
-span.thumb_front_wrapper {
-    display: inline-block;
-    text-align: center;
-
-    height: 230px;
-    padding: 0px 0px 20px;
-
 }
 
 img.thumb {
