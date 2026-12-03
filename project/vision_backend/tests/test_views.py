@@ -10,7 +10,8 @@ from jobs.models import Job
 from jobs.tests.utils import do_job, fabricate_job, JobUtilsMixin
 from labels.models import Label
 from lib.tests.utils import (
-    BasePermissionTest, CnStandardTest, HtmlAssertionsMixin, scrambled_run)
+    BasePermissionTest, CnStandardTest, scrambled_run)
+from lib.tests.utils_html import HtmlAssertionsMixin
 from ..models import SourceCheckRequestEvent
 from .tasks.utils import source_check_is_scheduled, TaskTestMixin
 

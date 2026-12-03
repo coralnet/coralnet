@@ -7,7 +7,8 @@ from django.test import override_settings
 from django.urls import reverse
 
 from jobs.tests.utils import do_job
-from lib.tests.utils import CnStandardTest, HtmlAssertionsMixin
+from lib.tests.utils import CnStandardTest
+from lib.tests.utils_html import HtmlAssertionsMixin
 from lib.utils import date_display, datetime_display
 from newsfeed.models import NewsItem
 from vision_backend.common import ClassifierStatuses, Extractors

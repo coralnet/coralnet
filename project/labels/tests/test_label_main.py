@@ -14,10 +14,10 @@ from jobs.tests.utils import do_job
 from lib.tests.utils import (
     BasePermissionTest,
     CnStandardTest,
-    HtmlAssertionsMixin,
     IndexesMixin,
     make_media_url_comparable,
 )
+from lib.tests.utils_html import HtmlAssertionsMixin
 from lib.utils import context_scoped_cache
 from sources.models import Source
 from visualization.utils import get_patch_path
