@@ -52,7 +52,7 @@ class SourceAboutTest(CnStandardTest):
         response = self.client.get(reverse('source_about'))
         self.assertTemplateUsed(response, 'sources/source_about.html')
         self.assertContains(
-            response, "You need an account to work with Sources")
+            response, "You need an account to work with sources")
         # Source list should just have the public source
         self.assertContains(response, self.public_source.name)
         self.assertNotContains(response, self.private_source.name)
@@ -62,7 +62,7 @@ class SourceAboutTest(CnStandardTest):
         response = self.client.get(reverse('source_about'))
         self.assertTemplateUsed(response, 'sources/source_about.html')
         self.assertContains(
-            response, "You're not part of any Sources")
+            response, "You're not part of any sources")
         # Source list should just have the public source
         self.assertContains(response, self.public_source.name)
         self.assertNotContains(response, self.private_source.name)
@@ -72,7 +72,7 @@ class SourceAboutTest(CnStandardTest):
         response = self.client.get(reverse('source_about'))
         self.assertTemplateUsed(response, 'sources/source_about.html')
         self.assertContains(
-            response, "See your Sources")
+            response, "See your sources")
         # Source list should just have the public source
         self.assertContains(response, self.public_source.name)
         self.assertNotContains(response, self.private_source.name)
