@@ -89,3 +89,77 @@ class HtmlAssertionsMixin:
         self.assertIn(
             expected_message, li_texts,
             msg="Expected top-message should be in page")
+
+    def assert_sensitive_variable(
+        self,
+        errorlog_html: str,
+        code_filepath: str,
+        function_name: str,
+        variable_name: str,
+        variable_unredacted_display: str,
+    ):
+        """
+        Assert that the variable `variable_name` of function `function_name`
+        in file `code_filepath` has its value redacted from the errorlog
+        content `errorlog_html`. `variable_unredacted_display` is what would
+        show if it weren't redacted.
+
+        `code_filepath` is the last part of the filepath; you
+        decide how much of the filepath must be specified to be unambiguous.
+        Examples that would work: `accounts/utils.py`,
+        `project/accounts/utils.py`
+        """
+
+        errorlog_soup = bs4.BeautifulSoup(errorlog_html, 'html.parser')
+
+        traceback_ul = errorlog_soup.select('ul.traceback')[0]
+        # Traceback frames with CoralNet code, not Django or other package code.
+        traceback_first_party_frame_lis = traceback_ul.select('li.frame.user')
+
+        authenticate_frame_li = None
+        for frame_li in traceback_first_party_frame_lis:
+            code_fname = frame_li.select('code.fname')[0]
+            fname_text = code_fname.get_text()
+            pre_context_ol = frame_li.select('ol.pre-context')[0]
+            top_context_item = pre_context_ol.select('li')[0]
+            top_context_text = top_context_item.get_text()
+            if (
+                fname_text.strip().endswith(code_filepath)
+                and top_context_text.strip().startswith(f'def {function_name}(')
+            ):
+                authenticate_frame_li = frame_li
+                break
+        self.assertIsNotNone(
+            authenticate_frame_li,
+            msg=f"Traceback should have a frame for the {function_name}()"
+                f" method of {code_filepath}",
+        )
+
+        vars_table = authenticate_frame_li.select('table.vars')[0]
+        target_var_tr = None
+        for var_tr in vars_table.select('tbody > tr'):
+            first_cell = var_tr.select('td')[0]
+            if first_cell.get_text().strip() == variable_name:
+                target_var_tr = var_tr
+                break
+        self.assertIsNotNone(
+            target_var_tr,
+            msg=f"Variables table should have a row for the {variable_name}"
+                f" variable of {function_name}()",
+        )
+
+        value_display_cell = target_var_tr.select('td')[1]
+        value_display = value_display_cell.get_text().strip()
+        self.assertEqual(
+            value_display,
+            "'********************'",
+            msg=f"{variable_name} value should be redacted due to the use of"
+                " @sensitive_variables()",
+        )
+
+        self.assertNotIn(
+            variable_unredacted_display,
+            errorlog_html,
+            msg=f"The {variable_name} value should be nowhere in the entire"
+                " ErrorLog HTML",
+        )
