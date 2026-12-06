@@ -15,7 +15,4 @@ urlpatterns = [
          views.browse_delete_ajax, name="browse_delete_ajax"),
     path('edit_metadata_ajax/',
          views.edit_metadata_ajax, name="edit_metadata_ajax"),
-
-    path('statistics/',
-         views.generate_statistics, name="statistics"),
 ]
