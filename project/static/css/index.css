@@ -1,66 +1,65 @@
 /* Top box of the index page */
-#intro{
-    padding: 40px 20px;
-    min-height: 255px;
-    -moz-border-radius: 8px;
-    -webkit-border-radius: 8px;
+#carousel-and-intro-wrapper {
+    display: flex;
+    gap: 30px;
+
+    padding: 40px 30px;    /* top/bottom left/right */
     border-radius: 8px;
-     -moz-box-shadow: inset 0 0 3px #999;
-    -webkit-box-shadow: inset 0 0 3px #999;
-    box-shadow: inset 0 0 3px #999;
-   position: relative;
-   overflow: hidden;
+    box-shadow: inset 0 0 3px var(--container-shadow-color);
+}
+#sample-image-carousel {
+    /* Override bootstrap.css's carousel margin */
+    margin: 0;
+    /* Match the width of the thumbnails generated for the carousel */
+    flex-basis: 450px;
+    /* Make it a fixed width */
+    flex-grow: 0;
+}
+#intro {
+    /* Use the rest of the horizontal space */
+    flex-basis: 0;
+    flex-grow: 1;
 }
 
-#intro h1{
+span.carousel_thumb_wrapper {
+    height: 230px;
+    padding: 0 0 20px;
+}
+
+#intro h1 {
     font-size: 3.2em;
-    margin: 10px 20px 0 480px;
-    color: #ac1500;
+    margin-bottom: 0.1em;
+    color: var(--site-heading-color);
 }
 
-#intro h2{
+#intro h2 {
     font-size: 1.8em;
-    margin: 0 20px 9px 480px;
-    padding: 0 0 5px;    /* Padding gives room for the background stripe */
-    background: url(../img/stripe.png) repeat-x 0 bottom;
+    /*word-spacing: 0.3ch;*/
+
+    padding-bottom: 10px;
+    border-bottom: 5px solid var(--heading-underline-color-bold);
+    margin-bottom: 0.3em;
 }
 
-#intro p{
+#intro p {
     font-size: 1.2em;
-	margin: 0 20px 20px 480px;
 }
 
-#intro a.sign-in{
-    font-size: 1.8em;
-    margin: 0 20px 0 520px;
+#intro-links {
+    display: flex;
+    justify-content: space-evenly;
+}
+#intro-links a {
+    font-size: 1.6em;
 }
 
-#intro a.register{
-    font-size: 1.8em;
-    margin: 0 20px 0 20px;
-
-}
-
-#intro a.about{
-    font-size: 1.8em;
-    margin: 0 0 0 20px;
-}
-
-
-/* Other index page elements */
-
-#myCarousel{
-    position: absolute;
-    overflow: hidden;
-    width: 440px;
-    margin: 0 0 0 10px;
-}
 
 div.index-container-after-map {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-evenly;
 }
+
 
 div.site-stats > ul > li {
     margin: 0.75em 0;    /* top/bottom left/right */

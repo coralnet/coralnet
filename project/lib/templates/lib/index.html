@@ -1,19 +1,18 @@
 {% extends "base.html" %}
 
-{% load humanize %}
+{% load intcomma from humanize %}
 {% load thumbnail %}
 {% load static %}
 
 {% block js-includes %}
-    {% include "javascript-includes.html" with jquery_form="yes" jquery_ui="yes" bootstrap_carousel="yes" map="yes" %}
+  {% include "javascript-includes.html" with bootstrap_carousel="yes" map="yes" %}
 {% endblock %}
 
 {% block page-specific-includes %}
-    {% include "static-local-include.html" with type="css" path="css/index.css" %}
+  {% include "static-local-include.html" with type="css" path="css/index.css" %}
 
-    {# For the bootstrap carousel #}
-    {% include "static-local-include.html" with type="css" path="css/bootstrap.css" %}
-
+  {# For the bootstrap carousel #}
+  {% include "static-local-include.html" with type="css" path="css/bootstrap.css" %}
 {% endblock %}
 
 {# Empty the nav area #}
@@ -21,42 +20,47 @@
 
 {% block content %}
 
-<div id="intro">
+<div id="carousel-and-intro-wrapper">
 
-    <div id="myCarousel" class="carousel slide">
-        <!-- Carousel items -->
-        <div class="carousel-inner">
-            {% for image in carousel_images %}
-                <div
-                    {% if forloop.first %}
-                        class="item active"
-                    {% else %}
-                        class="item"
-                    {% endif %}
-                >
-                    <span class="thumb_front_wrapper">
-                    <a href="{% url 'image_detail' image.id %}">
-                        <img class="thumb_small"
-                             style="margin: 0 auto; vertical-align: middle"
-                             title="From: {{ image.source.name }}"
-                             src="{% thumbnail image.original_file 450x450 %}"/>
-                    </a>
-                    </span>
-                </div>
-            {% endfor %}
+  <div id="sample-image-carousel" class="carousel slide">
+    <!-- Carousel items -->
+    <div class="carousel-inner">
+      {% for image in carousel_images %}
+        <div
+          {% if forloop.first %}
+            class="item active"
+          {% else %}
+            class="item"
+          {% endif %}
+        >
+          <span class="thumb_wrapper carousel_thumb_wrapper">
+            <a href="{% url 'image_detail' image.id %}">
+              <img
+                class="thumb_small"
+                title="From: {{ image.source.name }}"
+                alt="Image uploaded to CoralNet"
+                src="{% thumbnail image.original_file 450x0 %}"
+              />
+            </a>
+          </span>
         </div>
+      {% endfor %}
     </div>
+  </div>
 
+  <div id="intro">
     <h1>CoralNet</h1>
     <h2>A web solution for coral reef analysis</h2>
-    <p>Upload coral reef images, organize and annotate images, and view annotation statistics.</p>
+    <p>Organize, annotate, and publish your coral reef image surveys.</p>
 
-    <a class="sign-in" href="{% url 'login' %}">Sign In</a>
-    <a class="register" href="{% url 'django_registration_register' %}">Register</a>
-    <a class="about" href="{% url 'about' %}">About</a>
+    <div id="intro-links">
+      <a href="{% url 'login' %}">Sign In</a>
+      <a href="{% url 'django_registration_register' %}">Register</a>
+      <a href="{% url 'about' %}">About</a>
+    </div>
+  </div>
 
-
-</div><!-- /intro-->
+</div>
 
 {% include 'map/map.html' %}
 

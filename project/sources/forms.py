@@ -78,7 +78,7 @@ class SourceForm(FieldsetsFormComponent, ModelForm):
                 header="Names for Auxiliary Metadata Fields",
                 help_text="""We provide several standard metadata fields for your images such as Date, Camera, Photographer, etc. These 5 auxiliary metadata fields, on the other hand, can be named anything you like.
                 
-                    We encourage using these auxiliary metadata fields to guide how your images are organized. For example, if your coral images are taken at 5 different sites, then you can name one of these metadata fields Site, and then specify a site for each image: North Point, East Shore, etc. You will then be able to do things such as browse through all unannotated images from North Point, or aggregate coral coverage statistics over the images from East Shore.
+                    We encourage using these auxiliary metadata fields to guide how your images are organized. For example, if your coral images are taken at 5 different sites, then you can name one of these metadata fields Site, and then specify a site for each image: North Point, East Shore, etc. You will then be able to do things such as browse through all unannotated images from North Point, or export per-image coverage statistics for the East Shore images.
                  
                     You can use as few or as many of these 5 metadata fields as you like.""",
                 fields=[
