@@ -77,7 +77,7 @@ class ViewLoggingMiddlewareTest(CnStandardTest):
 
     def test_error_status(self):
         with (
-            mock.patch('lib.views.render', self.mock_render),
+            mock.patch('top.views.render', self.mock_render),
             self.assertLogs(logger='coralnet_views', level='DEBUG') as cm
         ):
             self.client.get(reverse('index'))

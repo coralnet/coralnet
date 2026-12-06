@@ -6,6 +6,7 @@ from django.views.generic import TemplateView
 
 import lib.views as lib_views
 import lib.tests.js.views as lib_js_test_views
+import top.views as top_views
 
 
 IMAGE_ID = 'image/<int:image_id>/'
@@ -38,22 +39,24 @@ urlpatterns = [
     path(SOURCE_ID + 'browse/', include('visualization.urls')),
     path('', include('visualization.urls_js')),
 
-    # lib.views
-    path('', lib_views.index, name='index'),
+    # top.views
+    path('', top_views.index, name='index'),
     path('about/',
-         TemplateView.as_view(template_name='lib/about.html'),
+         TemplateView.as_view(template_name='top/about.html'),
          name='about'),
     path('privacy_policy/',
          lib_views.StaticMarkdownView.as_view(
              page_title="Privacy Policy",
-             template_name='lib/privacy_policy.md'),
+             template_name='top/privacy_policy.md'),
          name='privacy_policy'),
     path('release/',
          lib_views.StaticMarkdownView.as_view(
              page_title="Beta Release",
-             template_name='lib/beta_release.md'),
+             template_name='top/beta_release.md'),
          name='release'),
-    path('admin_tools/', lib_views.admin_tools, name='admin_tools'),
+    path('admin_tools/', top_views.admin_tools, name='admin_tools'),
+
+    # lib.views
     path('error_500_test/', lib_views.error_500_test, name='error_500_test'),
     path('js_test_poller/',
          lib_js_test_views.PollerQUnitView.as_view(),

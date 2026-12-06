@@ -102,7 +102,7 @@ class ExceptionTest(CnStandardTest):
         # Mock render(), which is going to be called at the end of the view.
         # This is django.shortcuts.render, but due to the way it's imported
         # in views, the patch target is lib.views.render.
-        with mock.patch('lib.views.render', self.mock_render):
+        with mock.patch('top.views.render', self.mock_render):
             self.client.get(reverse('index'))
 
         log = ErrorLog.objects.latest('pk')
