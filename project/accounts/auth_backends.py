@@ -1,6 +1,8 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
-from django.core.validators import validate_email, ValidationError
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.views.decorators.debug import sensitive_variables
 
 UserModel = get_user_model()
 
@@ -13,6 +15,7 @@ class UsernameOrEmailModelBackend(ModelBackend):
     The authentication implementation is pretty similar to that of
     userena's auth backend.
     """
+    @sensitive_variables('password')
     def authenticate(self, request, username=None, password=None, **kwargs):
 
         # The default authentication form just passes the first field as
@@ -54,3 +57,6 @@ class UsernameOrEmailModelBackend(ModelBackend):
             # difference between an existing and a non-existing user.
             # Django's default backend does this too.
             UserModel().set_password(password)
+
+        # Authentication wasn't successful.
+        return None

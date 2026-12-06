@@ -1,13 +1,15 @@
-from django.contrib.auth import get_user_model
+from unittest import mock
+
 from django.contrib.auth.hashers import make_password
+from django.test.client import Client
 from django.urls import reverse
 
+from errorlogs.models import ErrorLog
 from lib.tests.utils import BasePermissionTest, CnStandardTest
+from lib.tests.utils_html import HtmlAssertionsMixin
 from lib.tests.utils_selenium import BaseSeleniumTest
 from ..hashers import SHA1PasswordHasher
 from .bases import BaseAccountsTest
-
-User = get_user_model()
 
 
 class PermissionTest(BasePermissionTest):
@@ -251,6 +253,55 @@ class PasswordTest(BaseAccountsTest):
             dict(username='testUsername', password='testPassword'))
 
         self.assert_sign_in_success(response, self.user)
+
+
+def raise_runtime_error(*_args, **_kwargs):
+    raise RuntimeError
+
+
+class SensitiveVarsTest(CnStandardTest, HtmlAssertionsMixin):
+
+    @classmethod
+    def setUpTestData(cls):
+        # Call the parent's setup (while still using this class as cls)
+        super().setUpTestData()
+
+        cls.user = cls.create_user()
+
+    def test_authenticate(self):
+        """
+        Test redaction of the sensitive variable `password` in the
+        authenticate() method of our auth backend.
+        """
+        # Our request is getting an exception on purpose (so it can be logged,
+        # and so we can test the log contents), so don't crash the test when
+        # such an exception happens.
+        client = Client(raise_request_exception=False)
+
+        # We specify a different password from other tests in this module, so
+        # that the final assertNotIn() call in assert_sensitive_variable() is
+        # not sabotaged by the password appearing in some surrounding test code.
+        password = 'test_authenticate_password'
+        # This function we're patching over is called early in the
+        # authenticate() method.
+        with mock.patch(
+            'accounts.auth_backends.validate_email', raise_runtime_error,
+        ):
+            client.post(
+                reverse('login'),
+                dict(username='testUsername', password=password),
+            )
+
+        log = ErrorLog.objects.latest('pk')
+        self.assertEqual(log.kind, "RuntimeError")
+
+        self.assert_sensitive_variable(
+            errorlog_html=log.html,
+            code_filepath='accounts/auth_backends.py',
+            function_name='authenticate',
+            variable_name='password',
+            variable_unredacted_display=password,
+        )
 
 
 class SignOutTest(CnStandardTest):

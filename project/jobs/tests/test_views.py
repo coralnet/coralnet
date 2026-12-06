@@ -13,8 +13,9 @@ from django.utils import timezone
 
 from api_core.models import ApiJob, ApiJobUnit
 from lib.tests.utils import (
-    BasePermissionTest, CnStandardTest, HtmlAssertionsMixin, scrambled_run
+    BasePermissionTest, CnStandardTest, scrambled_run
 )
+from lib.tests.utils_html import HtmlAssertionsMixin
 from ..models import Job
 from ..utils import abort_job
 from .utils import fabricate_job
