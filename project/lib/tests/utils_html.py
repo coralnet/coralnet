@@ -163,3 +163,71 @@ class HtmlAssertionsMixin:
             msg=f"The {variable_name} value should be nowhere in the entire"
                 " ErrorLog HTML",
         )
+
+    def assert_sensitive_post_parameter(
+        self,
+        errorlog_html: str,
+        parameter_name: str,
+        parameter_unredacted_display: str,
+    ):
+        """
+        Assert that the POST parameter `parameter_name` has its value
+        redacted from the errorlog content `errorlog_html`.
+        `parameter_unredacted_display` is what would show if it weren't
+        redacted.
+        """
+
+        errorlog_soup = bs4.BeautifulSoup(errorlog_html, 'html.parser')
+
+        requestinfo_div_children = [
+            c for c in errorlog_soup.select('div#requestinfo')[0].children]
+
+        index_of_post_info_h3 = None
+        for index, child in enumerate(requestinfo_div_children):
+            if child.name == 'h3' and child.attrs['id'] == 'post-info':
+                index_of_post_info_h3 = index
+                break
+        self.assertIsNotNone(
+            index_of_post_info_h3,
+            msg="h3#post-info element should exist in the errorlog",
+        )
+
+        post_parameters_table = None
+        for child in requestinfo_div_children[index_of_post_info_h3:]:
+            if child.name == 'table':
+                post_parameters_table = child
+                break
+        self.assertIsNotNone(
+            post_parameters_table,
+            msg="A table should exist after the h3#post-info element"
+                " (it's expected to be the POST parameters table)"
+                " in the errorlog",
+        )
+
+        target_parameter_tr = None
+        for parameter_tr in post_parameters_table.select('tbody > tr'):
+            first_cell = parameter_tr.select('td')[0]
+            if first_cell.get_text().strip() == parameter_name:
+                target_parameter_tr = parameter_tr
+                break
+        self.assertIsNotNone(
+            target_parameter_tr,
+            msg=f"POST parameters table should have a row for the"
+                f" {parameter_name} parameter",
+        )
+
+        value_display_cell = target_parameter_tr.select('td')[1]
+        value_display = value_display_cell.get_text().strip()
+        self.assertEqual(
+            value_display,
+            "'********************'",
+            msg=f"{parameter_name} value should be redacted due to the use of"
+                " @sensitive_post_parameters()",
+        )
+
+        self.assertNotIn(
+            parameter_unredacted_display,
+            errorlog_html,
+            msg=f"The {parameter_name} value should be nowhere in the entire"
+                " ErrorLog HTML",
+        )

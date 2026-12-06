@@ -1,13 +1,17 @@
 import time
+from unittest import mock
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import override_settings
+from django.test.client import Client
 from django.urls import reverse
 from django.utils.html import escape
 
-from lib.tests.utils import BasePermissionTest
+from errorlogs.models import ErrorLog
+from lib.tests.utils import BasePermissionTest, CnStandardTest
+from lib.tests.utils_html import HtmlAssertionsMixin
 from .bases import BaseAccountsTest
 from .utils import link_from_text
 
@@ -435,6 +439,60 @@ class RegisterTest(BaseAccountsTest):
         self.register()
         user = User.objects.get(username='alice')
         self.assertFalse(user.profile.use_email_gravatar)
+
+
+def raise_runtime_error(*_args, **_kwargs):
+    raise RuntimeError
+
+
+class SensitivePostParamsTest(CnStandardTest, HtmlAssertionsMixin):
+
+    @classmethod
+    def setUpTestData(cls):
+        # Call the parent's setup (while still using this class as cls)
+        super().setUpTestData()
+
+        cls.user = cls.create_user()
+
+    def test(self):
+        """
+        Test redaction of POST parameters in the registration view. All such
+        parameters should be redacted.
+        """
+        # Our request is getting an exception on purpose (so it can be logged,
+        # and so we can test the log contents), so don't crash the test when
+        # such an exception happens.
+        client = Client(raise_request_exception=False)
+
+        username = 'test_sensitive_username'
+        password = 'test_sensitive_password'
+        # This function we're patching over is called in the registration view
+        # when there are form errors, such as registration field values being
+        # missing (which is the case here).
+        with mock.patch('accounts.views.render', raise_runtime_error):
+            client.post(
+                reverse('django_registration_register'),
+                dict(username=username, password1=password, password2=password),
+            )
+
+        log = ErrorLog.objects.latest('pk')
+        self.assertEqual(log.kind, "RuntimeError")
+
+        self.assert_sensitive_post_parameter(
+            errorlog_html=log.html,
+            parameter_name='username',
+            parameter_unredacted_display=username,
+        )
+        self.assert_sensitive_post_parameter(
+            errorlog_html=log.html,
+            parameter_name='password1',
+            parameter_unredacted_display=password,
+        )
+        self.assert_sensitive_post_parameter(
+            errorlog_html=log.html,
+            parameter_name='password2',
+            parameter_unredacted_display=password,
+        )
 
 
 class ActivateTest(BaseAccountsTest):
