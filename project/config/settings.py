@@ -1008,13 +1008,15 @@ INSTALLED_APPS = [
     # Asynchronous job/task management
     'jobs',
     'labels',
-    # Miscellaneous / not specific to any other app
+    # Generic utilities and templates, general debug/test functions, etc.
     'lib',
     # World map of sources
     'map',
     # Logs of site events/actions (likely being replaced by 'events')
     'newsfeed',
     'sources',
+    # 'Site overview' kinds of pages
+    'top',
     'upload',
     'visualization',
     'vision_backend',
