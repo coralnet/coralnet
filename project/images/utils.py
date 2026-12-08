@@ -4,7 +4,6 @@ import operator
 import random
 from typing import Generator
 
-from django.conf import settings
 from django.db.models import (
     Count, Expression, F, Model, OrderBy, Q, QuerySet, Value)
 from django.db.models.functions import Lower
@@ -612,18 +611,6 @@ def generate_points(img, usesourcemethod=True):
 
     # Save the newly calculated points.
     Point.objects.bulk_create_for_image(new_points, img)
-
-
-def get_carousel_images():
-    """
-    Get images for the front page carousel.
-
-    We randomly pick <image_count> images out of a pool. The pool is specified
-    in settings, and should be hand-picked from public sources.
-    """
-    image_count = settings.CAROUSEL_IMAGE_COUNT
-    image_pks = random.sample(settings.CAROUSEL_IMAGE_POOL, image_count)
-    return Image.objects.filter(pk__in=image_pks)
 
 
 # Functions to encapsulate the auxiliary metadata

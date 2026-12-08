@@ -5,9 +5,10 @@ from django.shortcuts import render
 from django.urls import reverse
 
 from annotations.utils import cacheable_annotation_count
-from images.utils import cacheable_image_count, get_carousel_images
+from images.utils import cacheable_image_count
 from map.utils import cacheable_map_sources
 from sources.models import Source
+from .utils import get_carousel_images
 
 
 def index(request):
