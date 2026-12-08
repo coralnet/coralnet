@@ -447,13 +447,6 @@ def raise_runtime_error(*_args, **_kwargs):
 
 class SensitivePostParamsTest(CnStandardTest, HtmlAssertionsMixin):
 
-    @classmethod
-    def setUpTestData(cls):
-        # Call the parent's setup (while still using this class as cls)
-        super().setUpTestData()
-
-        cls.user = cls.create_user()
-
     def test(self):
         """
         Test redaction of POST parameters in the registration view. All such

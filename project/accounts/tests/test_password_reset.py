@@ -1,9 +1,14 @@
+from unittest import mock
+
 from django.conf import settings
 from django.core import mail
+from django.test.client import Client
 from django.urls import reverse
 from django.utils.html import escape
 
+from errorlogs.models import ErrorLog
 from lib.tests.utils import BasePermissionTest, CnStandardTest
+from lib.tests.utils_html import HtmlAssertionsMixin
 from .utils import link_from_text
 
 
@@ -217,3 +222,45 @@ class PasswordResetTest(CnStandardTest):
         self.assertIn('_auth_user_id', self.client.session)
         self.assertEqual(
             int(self.client.session['_auth_user_id']), self.user.pk)
+
+
+def raise_runtime_error(*_args, **_kwargs):
+    raise RuntimeError
+
+
+class SensitivePostParametersTest(CnStandardTest, HtmlAssertionsMixin):
+
+    def test_confirm(self):
+        """
+        Test redaction of POST parameters in the password reset confirm view
+        (the view where you specify the new password).
+        """
+        # Our request is getting an exception on purpose (so it can be logged,
+        # and so we can test the log contents), so don't crash the test when
+        # such an exception happens.
+        client = Client(raise_request_exception=False)
+
+        password = 'test_sensitive_password'
+        # This method we're patching over is called in the view.
+        from django.contrib.auth.views import PasswordResetConfirmView
+        with mock.patch.object(
+            PasswordResetConfirmView, 'get_user', raise_runtime_error,
+        ):
+            client.post(
+                reverse('password_reset_confirm', args=['a', 'a-a']),
+                dict(new_password1=password, new_password2=password),
+            )
+
+        log = ErrorLog.objects.latest('pk')
+        self.assertEqual(log.kind, "RuntimeError")
+
+        self.assert_sensitive_post_parameter(
+            errorlog_html=log.html,
+            parameter_name='new_password1',
+            parameter_unredacted_display=password,
+        )
+        self.assert_sensitive_post_parameter(
+            errorlog_html=log.html,
+            parameter_name='new_password2',
+            parameter_unredacted_display=password,
+        )

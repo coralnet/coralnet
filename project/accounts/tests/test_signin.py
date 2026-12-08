@@ -259,6 +259,44 @@ def raise_runtime_error(*_args, **_kwargs):
     raise RuntimeError
 
 
+class SensitivePostParametersTest(CnStandardTest, HtmlAssertionsMixin):
+
+    def test(self):
+        """
+        Test redaction of POST parameters in the sign-in view.
+        """
+        # Our request is getting an exception on purpose (so it can be logged,
+        # and so we can test the log contents), so don't crash the test when
+        # such an exception happens.
+        client = Client(raise_request_exception=False)
+
+        username = 'test_sensitive_username'
+        password = 'test_sensitive_password'
+        # This method we're patching over is called in the sign-in view.
+        from django.contrib.auth.forms import AuthenticationForm
+        with mock.patch.object(
+            AuthenticationForm, 'clean', raise_runtime_error,
+        ):
+            client.post(
+                reverse('login'),
+                dict(username=username, password=password),
+            )
+
+        log = ErrorLog.objects.latest('pk')
+        self.assertEqual(log.kind, "RuntimeError")
+
+        self.assert_sensitive_post_parameter(
+            errorlog_html=log.html,
+            parameter_name='username',
+            parameter_unredacted_display=username,
+        )
+        self.assert_sensitive_post_parameter(
+            errorlog_html=log.html,
+            parameter_name='password',
+            parameter_unredacted_display=password,
+        )
+
+
 class SensitiveVarsTest(CnStandardTest, HtmlAssertionsMixin):
 
     @classmethod
