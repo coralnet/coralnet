@@ -94,22 +94,27 @@ class MapSourcesTest(CnStandardTest):
             },
         )
 
-    def test_exclude_test_sources(self):
+    def test_exclude_test_sources_based_on_name(self):
         source_1 = self.create_source(self.user, name="Source 1")
         for _ in range(2):
             self.upload_image(self.user, source_1)
 
-        test_source_1 = self.create_source(self.user, name="Test 1")
+        test_source_1 = self.create_source(self.user, name="Dummy 1")
         for _ in range(2):
             self.upload_image(self.user, test_source_1)
 
         test_source_2 = self.create_source(
-            self.user, name="User's temporary source")
+            self.user, name="AnotherTest")
         for _ in range(2):
             self.upload_image(self.user, test_source_2)
 
         ids = {d['sourceId'] for d in cacheable_map_sources.get()}
-        self.assertSetEqual(ids, {source_1.pk})
+        self.assertSetEqual(
+            ids,
+            {source_1.pk},
+            msg="Sources with the letter sequences 'test' or 'dummy'"
+                " should be excluded"
+        )
 
     def test_exclude_no_lat_or_long(self):
         # One 0 is OK
