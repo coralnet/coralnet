@@ -183,35 +183,33 @@ USE_I18N = False
 # Email
 #
 
-# People who get code error notifications.
-# In the format: Name 1 <email@example.com>,Name 2 <email@example2.com>
-
 if REAL_SERVER:
+    # People who get code error notifications.
+    # Format: Name 1 <email@example.com>,Name 2 <email@example2.com>
     ADMINS = [
         parseaddr(addr.strip())
         for addr in env('ADMINS').split(',')
     ]
+    # Not-necessarily-technical managers of the site. They get broken link
+    # notifications and other various emails.
+    MANAGERS = env('MANAGERS', default=ADMINS)
+    # 'From' e-mail address used to send error messages to admins.
+    SERVER_EMAIL = env('SERVER_EMAIL')
+    # Default 'From' email address used for various automated correspondence
+    # from the site managers to users.
+    DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default=SERVER_EMAIL)
+    # [CoralNet setting]
+    # Email of the labelset-committee group.
+    LABELSET_COMMITTEE_EMAIL = env('LABELSET_COMMITTEE_EMAIL')
 else:
-    # Some unit tests need at least one admin specified.
-    # The address shouldn't matter since a non-real-server setup shouldn't
-    # be sending actual emails.
-    ADMINS = [('CoralNet Admin', 'admin@coralnet.ucsd.edu')]
-
-# Not-necessarily-technical managers of the site. They get broken link
-# notifications and other various emails.
-MANAGERS = ADMINS
-
-# E-mail address that error messages come from.
-SERVER_EMAIL = env('SERVER_EMAIL', default='noreply@coralnet.ucsd.edu')
-
-# Default email address to use for various automated correspondence
-# from the site manager(s).
-DEFAULT_FROM_EMAIL = SERVER_EMAIL
-
-# [CoralNet setting]
-# Email of the labelset-committee group.
-LABELSET_COMMITTEE_EMAIL = env(
-    'LABELSET_COMMITTEE_EMAIL', default='coralnet-labelset@googlegroups.com')
+    # A non-real-server setup shouldn't be sending actual emails,
+    # but using non-blank values at least lets us avoid errors with
+    # certain functionality.
+    ADMINS = [('CoralNet Admin', 'admin@domain')]
+    MANAGERS = ADMINS
+    SERVER_EMAIL = 'noreply@domain'
+    DEFAULT_FROM_EMAIL = SERVER_EMAIL
+    LABELSET_COMMITTEE_EMAIL = 'coralnet-labelset@domain'
 
 # Subject-line prefix for email messages sent with
 # django.core.mail.mail_admins or django.core.mail.mail_managers.
@@ -220,7 +218,7 @@ EMAIL_SUBJECT_PREFIX = '[CoralNet] '
 
 if SETTINGS_BASE == Bases.PRODUCTION:
     # Use Amazon SES with auth through boto3, instead of direct SMTP.
-    EMAIL_BACKEND = 'django_ses.SESBackend'
+    EMAIL_BACKEND = env('EMAIL_BACKEND', default='django_ses.SESBackend')
 elif SETTINGS_BASE == Bases.STAGING:
     # Instead of routing emails through a mail server,
     # just write emails to the filesystem.
